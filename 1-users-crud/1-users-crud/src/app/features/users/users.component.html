@@ -1,0 +1,92 @@
+<div class="row">
+  <h2>Users CRUD</h2>
+  <span class="spacer"></span>
+  <button class="btn" (click)="startAdd()">+ Add user</button>
+</div>
+
+@if (error()) {
+  <div class="banner error row">
+    <span>{{ error() }}</span>
+    <span class="spacer"></span>
+    <button class="btn small secondary" (click)="load()">Reload list</button>
+  </div>
+}
+
+@if (formOpen()) {
+  <form class="card" [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <h3>{{ editingId() === null ? 'Add user' : 'Edit user' }}</h3>
+
+    <div class="field">
+      <label for="name">Name</label>
+      <input id="name" formControlName="name" />
+      @if (errorOf('name'); as msg) {
+        <small class="error">{{ msg }}</small>
+      }
+    </div>
+
+    <div class="field">
+      <label for="email">Email</label>
+      <input id="email" type="email" formControlName="email" />
+      @if (errorOf('email'); as msg) {
+        <small class="error">{{ msg }}</small>
+      }
+    </div>
+
+    <div class="field">
+      <label for="phone">Phone</label>
+      <input id="phone" formControlName="phone" />
+      @if (errorOf('phone'); as msg) {
+        <small class="error">{{ msg }}</small>
+      }
+    </div>
+
+    <div class="row">
+      <button class="btn" type="submit" [disabled]="saving()">
+        {{ saving() ? 'Saving...' : 'Save' }}
+      </button>
+      <button class="btn secondary" type="button" (click)="closeForm()">Cancel</button>
+    </div>
+  </form>
+}
+
+<input
+  #q
+  class="search"
+  placeholder="Search by name or email"
+  [value]="search()"
+  (input)="search.set(q.value)"
+/>
+
+@if (loading()) {
+  <p class="muted">Loading users...</p>
+} @else {
+  <table>
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Phone</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (u of filtered(); track u.id) {
+        <tr>
+          <td>{{ u.id }}</td>
+          <td>{{ u.name }}</td>
+          <td>{{ u.email }}</td>
+          <td>{{ u.phone }}</td>
+          <td class="row">
+            <button class="btn small secondary" (click)="startEdit(u)">Edit</button>
+            <button class="btn small danger" (click)="remove(u)">Delete</button>
+          </td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="5" class="muted">No users found</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+}
